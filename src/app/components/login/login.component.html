@@ -1,0 +1,40 @@
+<div class="login-container">
+  <mat-card class="login-card">
+    <mat-card-header>
+      <div class="logo">
+        <mat-icon>school</mat-icon>
+        <h1>School Management</h1>
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <p class="subtitle">Apne account mein login karein</p>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" [(ngModel)]="email" placeholder="email@school.com">
+        <mat-icon matSuffix>email</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Password</mat-label>
+        <input matInput [type]="hidePassword ? 'password' : 'text'" [(ngModel)]="password">
+        <mat-icon matSuffix (click)="hidePassword = !hidePassword" style="cursor:pointer">
+          {{ hidePassword ? 'visibility_off' : 'visibility' }}
+        </mat-icon>
+      </mat-form-field>
+
+      <div class="error-msg" *ngIf="error">
+        <mat-icon>error</mat-icon> {{ error }}
+      </div>
+    </mat-card-content>
+
+    <mat-card-actions>
+      <button mat-raised-button color="primary" class="full-width login-btn"
+        (click)="login()" [disabled]="loading">
+        <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
+        <span *ngIf="!loading">Login</span>
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</div>

@@ -1,0 +1,65 @@
+<div class="home-container">
+
+  <!-- Welcome Banner -->
+  <div class="welcome-banner">
+    <div class="banner-content">
+      <div class="banner-left">
+        <div class="greeting">{{ greeting }},</div>
+        <h1 class="user-name">{{ currentUser?.fullName }} 👋</h1>
+        <p class="date">{{ currentTime }}</p>
+        <div class="role-badge">
+          <mat-icon>verified</mat-icon>
+          {{ currentUser?.role }}
+        </div>
+      </div>
+      <div class="banner-right">
+        <mat-icon class="school-icon">school</mat-icon>
+        <div class="school-name">School Management System</div>
+        <div class="school-tagline">Empowering Education Excellence</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="stats-grid">
+    @for (stat of stats; track stat.label) {
+      <div class="stat-card" [style.border-left-color]="stat.color">
+        <div class="stat-icon" [style.background]="stat.color + '20'">
+          <mat-icon [style.color]="stat.color">{{ stat.icon }}</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" [style.color]="stat.color">{{ stat.value }}</div>
+          <div class="stat-label">{{ stat.label }}</div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Modules Grid -->
+  <div class="section-title">
+    <mat-icon>dashboard</mat-icon>
+    Quick Access
+  </div>
+
+  <div class="modules-grid">
+    @for (mod of modules; track mod.route) {
+      <a class="module-card" [routerLink]="['/dashboard', mod.route]">
+        <div class="module-icon" [style.background]="mod.color + '15'">
+          <mat-icon [style.color]="mod.color">{{ mod.icon }}</mat-icon>
+        </div>
+        <div class="module-info">
+          <div class="module-label">{{ mod.label }}</div>
+          <div class="module-desc">{{ mod.desc }}</div>
+        </div>
+        <mat-icon class="arrow-icon">arrow_forward_ios</mat-icon>
+      </a>
+    }
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <mat-icon>favorite</mat-icon>
+    School Management System — All rights reserved {{ currentTime.slice(-4) }}
+  </div>
+
+</div>

@@ -1,0 +1,18 @@
+.container { padding: 24px; }
+.header {
+  display: flex; align-items: center; margin-bottom: 20px;
+  h2 { display: flex; align-items: center; gap: 8px; color: #1976d2; margin: 0; }
+}
+.filter-card { margin-bottom: 20px;
+  .filters { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px;
+    mat-form-field { min-width: 200px; }
+  }
+  .mark-all { display: flex; align-items: center; gap: 10px;
+    span { font-weight: 500; color: #555; }
+  }
+}
+.full-width { width: 100%; }
+.save-btn { padding: 16px; display: flex; justify-content: flex-end; }
+.no-data { text-align: center; padding: 40px; color: #999;
+  mat-icon { font-size: 48px; width: 48px; height: 48px; }
+}

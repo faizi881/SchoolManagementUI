@@ -1,0 +1,110 @@
+<div class="container">
+  <div class="header">
+    <h2><mat-icon>check_circle</mat-icon> Attendance</h2>
+  </div>
+
+  <mat-card class="filter-card">
+    <mat-card-content>
+      <div class="filters">
+        <mat-form-field appearance="outline">
+          <mat-label>Class Select karo</mat-label>
+          <mat-select [(ngModel)]="selectedClass" (ngModelChange)="loadStudents()">
+            @for (c of classes; track c.classId) {
+              <mat-option [value]="c.classId">
+                {{ c.className }} - {{ c.section }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Date</mat-label>
+          <input matInput type="date" [(ngModel)]="selectedDate" (change)="loadStudents()">
+        </mat-form-field>
+      </div>
+
+      @if (students.length > 0) {
+        <div class="mark-all">
+          <span>Mark All:</span>
+          <button mat-stroked-button color="primary" (click)="markAll('Present')">
+            <mat-icon>check</mat-icon> Present
+          </button>
+          <button mat-stroked-button color="warn" (click)="markAll('Absent')">
+            <mat-icon>close</mat-icon> Absent
+          </button>
+          <button mat-stroked-button (click)="markAll('Leave')">
+            <mat-icon>event_busy</mat-icon> Leave
+          </button>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  @if (loading) {
+    <div class="loading"><mat-spinner diameter="40"></mat-spinner></div>
+  }
+
+  @if (students.length > 0) {
+    <mat-card>
+      <table mat-table [dataSource]="students" class="full-width">
+        <ng-container matColumnDef="rollNumber">
+          <th mat-header-cell *matHeaderCellDef>Roll No</th>
+          <td mat-cell *matCellDef="let s">{{ s.rollNumber }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="fullName">
+          <th mat-header-cell *matHeaderCellDef>Name</th>
+          <td mat-cell *matCellDef="let s">{{ s.fullName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="present">
+          <th mat-header-cell *matHeaderCellDef>Present</th>
+          <td mat-cell *matCellDef="let s">
+            <mat-radio-button
+              [checked]="s.status === 'Present'"
+              (change)="s.status = 'Present'"
+              color="primary">
+            </mat-radio-button>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="absent">
+          <th mat-header-cell *matHeaderCellDef>Absent</th>
+          <td mat-cell *matCellDef="let s">
+            <mat-radio-button
+              [checked]="s.status === 'Absent'"
+              (change)="s.status = 'Absent'"
+              color="warn">
+            </mat-radio-button>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="leave">
+          <th mat-header-cell *matHeaderCellDef>Leave</th>
+          <td mat-cell *matCellDef="let s">
+            <mat-radio-button
+              [checked]="s.status === 'Leave'"
+              (change)="s.status = 'Leave'">
+            </mat-radio-button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+
+      <div class="save-btn">
+        <button mat-raised-button color="primary" (click)="saveAttendance()">
+          <mat-icon>save</mat-icon> Save Attendance
+        </button>
+      </div>
+    </mat-card>
+  }
+
+  @if (selectedClass && students.length === 0 && !loading) {
+    <div class="no-data">
+      <mat-icon>people_outline</mat-icon>
+      <p>Is class mein koi student nahi</p>
+    </div>
+  }
+</div>

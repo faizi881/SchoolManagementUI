@@ -1,0 +1,207 @@
+<div class="container">
+  <div class="header">
+    <h2><mat-icon>family_restroom</mat-icon> Parent Portal</h2>
+    <button mat-raised-button color="primary" (click)="showForm = !showForm">
+      <mat-icon>add</mat-icon> Add Parent
+    </button>
+  </div>
+
+  <mat-tab-group>
+    <mat-tab label="Parents List">
+      @if (showForm) {
+        <mat-card class="form-card">
+          <mat-card-header>
+            <mat-card-title>Add New Parent</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="form-grid">
+              <mat-form-field appearance="outline">
+                <mat-label>Parent Full Name</mat-label>
+                <input matInput [(ngModel)]="form.fullName">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Email</mat-label>
+                <input matInput type="email" [(ngModel)]="form.email">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Password</mat-label>
+                <input matInput type="password" [(ngModel)]="form.password">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Student</mat-label>
+                <mat-select [(ngModel)]="form.studentId">
+                  @for (s of students; track s.studentId) {
+                    <mat-option [value]="s.studentId">
+                      {{ s.fullName }} - {{ s.rollNumber }}
+                    </mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Relation</mat-label>
+                <mat-select [(ngModel)]="form.relation">
+                  @for (r of relations; track r) {
+                    <mat-option [value]="r">{{ r }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-raised-button color="primary" (click)="saveParent()">
+              <mat-icon>save</mat-icon> Save
+            </button>
+            <button mat-button (click)="showForm = false">Cancel</button>
+          </mat-card-actions>
+        </mat-card>
+      }
+
+      <mat-card>
+        <table mat-table [dataSource]="parents" class="full-width">
+          <ng-container matColumnDef="parentName">
+            <th mat-header-cell *matHeaderCellDef>Parent Name</th>
+            <td mat-cell *matCellDef="let p">{{ p.parentName }}</td>
+          </ng-container>
+          <ng-container matColumnDef="parentEmail">
+            <th mat-header-cell *matHeaderCellDef>Email</th>
+            <td mat-cell *matCellDef="let p">{{ p.parentEmail }}</td>
+          </ng-container>
+          <ng-container matColumnDef="studentName">
+            <th mat-header-cell *matHeaderCellDef>Student</th>
+            <td mat-cell *matCellDef="let p">{{ p.studentName }}</td>
+          </ng-container>
+          <ng-container matColumnDef="className">
+            <th mat-header-cell *matHeaderCellDef>Class</th>
+            <td mat-cell *matCellDef="let p">{{ p.className }}</td>
+          </ng-container>
+          <ng-container matColumnDef="relation">
+            <th mat-header-cell *matHeaderCellDef>Relation</th>
+            <td mat-cell *matCellDef="let p">{{ p.relation }}</td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let p">
+              <button mat-icon-button color="warn" (click)="deleteParent(p.id)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+        @if (parents.length === 0) {
+          <div class="no-data">
+            <mat-icon>family_restroom</mat-icon>
+            <p>Koi parent nahi mila</p>
+          </div>
+        }
+      </mat-card>
+    </mat-tab>
+
+    <mat-tab label="Student Report">
+      <div class="report-section">
+        <mat-form-field appearance="outline">
+          <mat-label>Student Select karo</mat-label>
+          <mat-select [(ngModel)]="selectedStudentId" (ngModelChange)="loadStudentDetails()">
+            @for (s of students; track s.studentId) {
+              <mat-option [value]="s.studentId">{{ s.fullName }} - {{ s.rollNumber }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        @if (studentDetails) {
+          <div class="student-info">
+            <mat-card class="info-card">
+              <mat-card-content>
+                <div class="info-grid">
+                  <div class="info-item">
+                    <mat-icon>person</mat-icon>
+                    <div>
+                      <div class="label">Student Name</div>
+                      <div class="value">{{ studentDetails.studentName }}</div>
+                    </div>
+                  </div>
+                  <div class="info-item">
+                    <mat-icon>badge</mat-icon>
+                    <div>
+                      <div class="label">Roll Number</div>
+                      <div class="value">{{ studentDetails.rollNumber }}</div>
+                    </div>
+                  </div>
+                  <div class="info-item">
+                    <mat-icon>class</mat-icon>
+                    <div>
+                      <div class="label">Class</div>
+                      <div class="value">{{ studentDetails.className }}</div>
+                    </div>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <div class="stats-row">
+              <mat-card class="stat-card present">
+                <mat-card-content>
+                  <mat-icon>check_circle</mat-icon>
+                  <div class="stat-num">{{ getAttendanceCount('Present') }}</div>
+                  <div class="stat-label">Present</div>
+                </mat-card-content>
+              </mat-card>
+              <mat-card class="stat-card absent">
+                <mat-card-content>
+                  <mat-icon>cancel</mat-icon>
+                  <div class="stat-num">{{ getAttendanceCount('Absent') }}</div>
+                  <div class="stat-label">Absent</div>
+                </mat-card-content>
+              </mat-card>
+              <mat-card class="stat-card leave">
+                <mat-card-content>
+                  <mat-icon>event_busy</mat-icon>
+                  <div class="stat-num">{{ getAttendanceCount('Leave') }}</div>
+                  <div class="stat-label">Leave</div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+
+            <mat-expansion-panel>
+              <mat-expansion-panel-header>
+                <mat-panel-title>Grades / Results</mat-panel-title>
+              </mat-expansion-panel-header>
+              @if (studentDetails.grades?.length > 0) {
+                @for (g of studentDetails.grades; track g.subjectName) {
+                  <div class="grade-row">
+                    <span class="subject">{{ g.subjectName }}</span>
+                    <span class="exam-type">{{ g.examType }}</span>
+                    <span class="marks">{{ g.obtainedMarks }}/{{ g.totalMarks }}</span>
+                    <span [class]="g.obtainedMarks/g.totalMarks >= 0.5 ? 'pass' : 'fail'">
+                      {{ (g.obtainedMarks/g.totalMarks*100).toFixed(0) }}%
+                    </span>
+                  </div>
+                }
+              } @else {
+                <p class="no-record">Koi grade record nahi</p>
+              }
+            </mat-expansion-panel>
+
+            <mat-expansion-panel>
+              <mat-expansion-panel-header>
+                <mat-panel-title>Fee Payments</mat-panel-title>
+              </mat-expansion-panel-header>
+              @if (studentDetails.fees?.length > 0) {
+                @for (f of studentDetails.fees; track f.feeTitle) {
+                  <div class="fee-row">
+                    <span class="fee-title">{{ f.feeTitle }}</span>
+                    <span class="fee-amount">{{ f.paidAmount | number }}</span>
+                    <span class="fee-status paid">{{ f.status }}</span>
+                  </div>
+                }
+              } @else {
+                <p class="no-record">Koi payment record nahi</p>
+              }
+            </mat-expansion-panel>
+          </div>
+        }
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

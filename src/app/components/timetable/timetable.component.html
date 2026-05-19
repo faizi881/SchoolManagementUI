@@ -1,0 +1,123 @@
+<div class="container">
+  <div class="header">
+    <h2><mat-icon>schedule</mat-icon> Timetable Management</h2>
+  </div>
+
+  <mat-card class="filter-card">
+    <mat-card-content>
+      <div class="filters">
+        <mat-form-field appearance="outline">
+          <mat-label>Class Select karo</mat-label>
+          <mat-select [(ngModel)]="selectedClass" (ngModelChange)="onClassChange()">
+            @for (c of classes; track c.classId) {
+              <mat-option [value]="c.classId">{{ c.className }} - {{ c.section }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        @if (selectedClass) {
+          <button mat-raised-button color="primary" (click)="showForm = !showForm">
+            <mat-icon>add</mat-icon> Add Entry
+          </button>
+        }
+      </div>
+
+      @if (showForm) {
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Day</mat-label>
+            <mat-select [(ngModel)]="form.dayOfWeek">
+              @for (d of days; track d) {
+                <mat-option [value]="d">{{ d }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Subject</mat-label>
+            <mat-select [(ngModel)]="form.subjectId">
+              @for (s of subjects; track s.subjectId) {
+                <mat-option [value]="s.subjectId">{{ s.subjectName }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Teacher</mat-label>
+            <mat-select [(ngModel)]="form.teacherId">
+              @for (t of teachers; track t.teacherId) {
+                <mat-option [value]="t.teacherId">{{ t.fullName }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Start Time</mat-label>
+            <input matInput type="time" [(ngModel)]="form.startTime">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>End Time</mat-label>
+            <input matInput type="time" [(ngModel)]="form.endTime">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Room Number</mat-label>
+            <input matInput [(ngModel)]="form.roomNumber">
+          </mat-form-field>
+        </div>
+        <div class="form-actions">
+          <button mat-raised-button color="primary" (click)="saveTimetable()">
+            <mat-icon>save</mat-icon> Save
+          </button>
+          <button mat-button (click)="showForm = false">Cancel</button>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  @if (timetable.length > 0) {
+    <div class="weekly-grid">
+      @for (day of days; track day) {
+        @if (getTimetableByDay(day).length > 0) {
+          <mat-card class="day-card">
+            <mat-card-header>
+              <mat-card-title>{{ day }}</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              @for (entry of getTimetableByDay(day); track entry.timetableId) {
+                <div class="period-card">
+                  <div class="period-time">
+                    <mat-icon>access_time</mat-icon>
+                    {{ entry.startTime }} - {{ entry.endTime }}
+                  </div>
+                  <div class="period-subject">{{ entry.subjectName }}</div>
+                  <div class="period-teacher">
+                    <mat-icon>person</mat-icon>
+                    {{ entry.teacherName }}
+                  </div>
+                  @if (entry.roomNumber) {
+                    <div class="period-room">
+                      <mat-icon>room</mat-icon>
+                      Room {{ entry.roomNumber }}
+                    </div>
+                  }
+                  <button mat-icon-button color="warn" (click)="deleteEntry(entry.timetableId)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              }
+            </mat-card-content>
+          </mat-card>
+        }
+      }
+    </div>
+  }
+
+  @if (selectedClass && timetable.length === 0) {
+    <div class="no-data">
+      <mat-icon>schedule</mat-icon>
+      <p>Is class ka koi timetable nahi</p>
+    </div>
+  }
+</div>

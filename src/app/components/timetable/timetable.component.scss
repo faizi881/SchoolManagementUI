@@ -1,0 +1,57 @@
+.container { padding: 24px; }
+
+.header {
+  display: flex; align-items: center; margin-bottom: 20px;
+  h2 { display: flex; align-items: center; gap: 8px; color: #1976d2; margin: 0; }
+}
+
+.filter-card {
+  margin-bottom: 20px;
+  .filters { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 12px;
+    mat-form-field { min-width: 220px; }
+  }
+  .form-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px; margin: 12px 0;
+    mat-form-field { width: 100%; }
+  }
+  .form-actions { display: flex; gap: 10px; }
+}
+
+.weekly-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.day-card {
+  mat-card-title { color: #1976d2; font-size: 16px; }
+}
+
+.period-card {
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 8px;
+  border-left: 4px solid #1976d2;
+
+  .period-time {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12px; color: #666; margin-bottom: 4px;
+    mat-icon { font-size: 14px; width: 14px; height: 14px; }
+  }
+
+  .period-subject {
+    font-size: 15px; font-weight: 600; color: #222; margin-bottom: 4px;
+  }
+
+  .period-teacher, .period-room {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12px; color: #888;
+    mat-icon { font-size: 14px; width: 14px; height: 14px; }
+  }
+}
+
+.no-data { text-align: center; padding: 40px; color: #999;
+  mat-icon { font-size: 48px; width: 48px; height: 48px; }
+}

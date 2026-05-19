@@ -1,0 +1,257 @@
+<div class="students-container">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h2><mat-icon>people</mat-icon> Students Management</h2>
+      <p>Sab students ki list aur management</p>
+    </div>
+    <button mat-raised-button color="primary" (click)="openAddForm()">
+      <mat-icon>person_add</mat-icon> Add Student
+    </button>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-row">
+    <div class="stat-card total">
+      <mat-icon>people</mat-icon>
+      <div class="stat-info">
+        <div class="stat-num">{{ totalStudents }}</div>
+        <div class="stat-label">Total Students</div>
+      </div>
+    </div>
+    <div class="stat-card active">
+      <mat-icon>check_circle</mat-icon>
+      <div class="stat-info">
+        <div class="stat-num">{{ activeStudents }}</div>
+        <div class="stat-label">Active</div>
+      </div>
+    </div>
+    <div class="stat-card inactive">
+      <mat-icon>cancel</mat-icon>
+      <div class="stat-info">
+        <div class="stat-num">{{ inactiveStudents }}</div>
+        <div class="stat-label">Inactive</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Form -->
+  @if (showForm) {
+    <mat-card class="form-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>{{ editMode ? 'edit' : 'person_add' }}</mat-icon>
+          {{ editMode ? 'Student Update karo' : 'Naya Student Add karo' }}
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Full Name</mat-label>
+            <mat-icon matPrefix>person</mat-icon>
+            <input matInput [(ngModel)]="form.fullName" placeholder="Student ka naam">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label>
+            <mat-icon matPrefix>email</mat-icon>
+            <input matInput type="email" [(ngModel)]="form.email" placeholder="email@example.com">
+          </mat-form-field>
+
+          @if (!editMode) {
+            <mat-form-field appearance="outline">
+              <mat-label>Password</mat-label>
+              <mat-icon matPrefix>lock</mat-icon>
+              <input matInput type="password" [(ngModel)]="form.password">
+            </mat-form-field>
+          }
+
+          <mat-form-field appearance="outline">
+            <mat-label>Roll Number</mat-label>
+            <mat-icon matPrefix>badge</mat-icon>
+            <input matInput [(ngModel)]="form.rollNumber" placeholder="Unique roll number">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Class</mat-label>
+            <mat-icon matPrefix>class</mat-icon>
+            <mat-select [(ngModel)]="form.classId">
+              @for (c of classes; track c.classId) {
+                <mat-option [value]="c.classId">{{ c.className }} - {{ c.section }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Gender</mat-label>
+            <mat-icon matPrefix>wc</mat-icon>
+            <mat-select [(ngModel)]="form.gender">
+              <mat-option value="Male">Male</mat-option>
+              <mat-option value="Female">Female</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Phone</mat-label>
+            <mat-icon matPrefix>phone</mat-icon>
+            <input matInput [(ngModel)]="form.phone" placeholder="03XX-XXXXXXX">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Address</mat-label>
+            <mat-icon matPrefix>home</mat-icon>
+            <input matInput [(ngModel)]="form.address" placeholder="Ghar ka address">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Date of Birth</mat-label>
+            <mat-icon matPrefix>cake</mat-icon>
+            <input matInput type="date" [(ngModel)]="form.dateOfBirth">
+          </mat-form-field>
+        </div>
+      </mat-card-content>
+      <mat-card-actions>
+        <button mat-raised-button color="primary" (click)="saveStudent()">
+          <mat-icon>save</mat-icon> {{ editMode ? 'Update' : 'Save' }}
+        </button>
+        <button mat-stroked-button (click)="cancelForm()">
+          <mat-icon>close</mat-icon> Cancel
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  }
+
+  <!-- Filters -->
+  <mat-card class="filter-card">
+    <mat-card-content>
+      <div class="filters">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Search</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput [(ngModel)]="searchText" (ngModelChange)="applyFilters()"
+            placeholder="Naam, roll number ya email se search karo">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Class Filter</mat-label>
+          <mat-select [(ngModel)]="filterClass" (ngModelChange)="applyFilters()">
+            <mat-option [value]="0">Sab Classes</mat-option>
+            @for (c of classes; track c.classId) {
+              <mat-option [value]="c.classId">{{ c.className }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Status Filter</mat-label>
+          <mat-select [(ngModel)]="filterStatus" (ngModelChange)="applyFilters()">
+            <mat-option value="">Sab</mat-option>
+            <mat-option value="active">Active</mat-option>
+            <mat-option value="inactive">Inactive</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <button mat-stroked-button (click)="searchText=''; filterClass=0; filterStatus=''; applyFilters()">
+          <mat-icon>clear</mat-icon> Reset
+        </button>
+      </div>
+      <div class="filter-result">
+        {{ filteredStudents.length }} student(s) mil gaye
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="loading"><mat-spinner diameter="40"></mat-spinner></div>
+  }
+
+  <!-- Table -->
+  @if (!loading) {
+    <mat-card class="table-card">
+      <table mat-table [dataSource]="filteredStudents" class="full-width">
+
+        <ng-container matColumnDef="rollNumber">
+          <th mat-header-cell *matHeaderCellDef>Roll No</th>
+          <td mat-cell *matCellDef="let s">
+            <span class="roll-badge">{{ s.rollNumber }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="fullName">
+          <th mat-header-cell *matHeaderCellDef>Student</th>
+          <td mat-cell *matCellDef="let s">
+            <div class="student-info">
+              <div class="avatar">{{ s.fullName?.charAt(0) }}</div>
+              <div>
+                <div class="student-name">{{ s.fullName }}</div>
+                <div class="student-email">{{ s.email }}</div>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="class">
+          <th mat-header-cell *matHeaderCellDef>Class</th>
+          <td mat-cell *matCellDef="let s">{{ s.className }} {{ s.section }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="gender">
+          <th mat-header-cell *matHeaderCellDef>Gender</th>
+          <td mat-cell *matCellDef="let s">
+            <mat-icon class="gender-icon" [style.color]="s.gender === 'Male' ? '#1976d2' : '#e91e63'">
+              {{ s.gender === 'Male' ? 'male' : 'female' }}
+            </mat-icon>
+            {{ s.gender }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="phone">
+          <th mat-header-cell *matHeaderCellDef>Phone</th>
+          <td mat-cell *matCellDef="let s">{{ s.phone || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let s">
+            <span [class]="s.isActive ? 'badge-active' : 'badge-inactive'">
+              <mat-icon>{{ s.isActive ? 'check_circle' : 'cancel' }}</mat-icon>
+              {{ s.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let s">
+            <button mat-icon-button color="primary" (click)="openEditForm(s)"
+              matTooltip="Edit karo">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button (click)="toggleStatus(s)"
+              [matTooltip]="s.isActive ? 'Deactivate karo' : 'Activate karo'"
+              [color]="s.isActive ? 'warn' : 'primary'">
+              <mat-icon>{{ s.isActive ? 'block' : 'check_circle' }}</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="deleteStudent(s.studentId, s.fullName)"
+              matTooltip="Delete karo">
+              <mat-icon>delete_forever</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row"></tr>
+      </table>
+
+      @if (filteredStudents.length === 0) {
+        <div class="no-data">
+          <mat-icon>people_outline</mat-icon>
+          <p>Koi student nahi mila</p>
+          <button mat-stroked-button (click)="openAddForm()">Pehla student add karo</button>
+        </div>
+      }
+    </mat-card>
+  }
+</div>

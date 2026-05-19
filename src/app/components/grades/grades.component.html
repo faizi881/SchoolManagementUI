@@ -1,0 +1,98 @@
+<div class="container">
+  <div class="header">
+    <h2><mat-icon>grade</mat-icon> Grades Management</h2>
+  </div>
+
+  <mat-card class="filter-card">
+    <mat-card-content>
+      <div class="filters">
+        <mat-form-field appearance="outline">
+          <mat-label>Student Select karo</mat-label>
+          <mat-select [(ngModel)]="selectedStudentId" (ngModelChange)="onStudentChange()">
+            @for (s of students; track s.studentId) {
+              <mat-option [value]="s.studentId">{{ s.fullName }} - {{ s.rollNumber }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        @if (selectedStudentId) {
+          <button mat-raised-button color="primary" (click)="showForm = !showForm">
+            <mat-icon>add</mat-icon> Add Grade
+          </button>
+        }
+      </div>
+
+      @if (showForm) {
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Subject</mat-label>
+            <mat-select [(ngModel)]="form.subjectId">
+              @for (s of subjects; track s.subjectId) {
+                <mat-option [value]="s.subjectId">{{ s.subjectName }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Exam Type</mat-label>
+            <mat-select [(ngModel)]="form.examType">
+              @for (e of examTypes; track e) {
+                <mat-option [value]="e">{{ e }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Obtained Marks</mat-label>
+            <input matInput type="number" [(ngModel)]="form.obtainedMarks">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Total Marks</mat-label>
+            <input matInput type="number" [(ngModel)]="form.totalMarks">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Exam Date</mat-label>
+            <input matInput type="date" [(ngModel)]="form.examDate">
+          </mat-form-field>
+        </div>
+        <button mat-raised-button color="primary" (click)="saveGrade()">Save</button>
+        <button mat-button (click)="showForm = false">Cancel</button>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  @if (grades.length > 0) {
+    <mat-card>
+      <table mat-table [dataSource]="grades" class="full-width">
+        <ng-container matColumnDef="subjectName">
+          <th mat-header-cell *matHeaderCellDef>Subject</th>
+          <td mat-cell *matCellDef="let g">{{ g.subjectName }}</td>
+        </ng-container>
+        <ng-container matColumnDef="examType">
+          <th mat-header-cell *matHeaderCellDef>Exam</th>
+          <td mat-cell *matCellDef="let g">{{ g.examType }}</td>
+        </ng-container>
+        <ng-container matColumnDef="obtainedMarks">
+          <th mat-header-cell *matHeaderCellDef>Obtained</th>
+          <td mat-cell *matCellDef="let g">{{ g.obtainedMarks }}</td>
+        </ng-container>
+        <ng-container matColumnDef="totalMarks">
+          <th mat-header-cell *matHeaderCellDef>Total</th>
+          <td mat-cell *matCellDef="let g">{{ g.totalMarks }}</td>
+        </ng-container>
+        <ng-container matColumnDef="percentage">
+          <th mat-header-cell *matHeaderCellDef>%</th>
+          <td mat-cell *matCellDef="let g">
+            <span [class]="g.obtainedMarks/g.totalMarks >= 0.5 ? 'badge-pass' : 'badge-fail'">
+              {{ getPercentage(g.obtainedMarks, g.totalMarks) }}
+            </span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="examDate">
+          <th mat-header-cell *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let g">{{ g.examDate | date:'dd/MM/yyyy' }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </mat-card>
+  }
+</div>
